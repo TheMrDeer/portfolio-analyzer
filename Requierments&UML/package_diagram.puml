@@ -1,0 +1,61 @@
+@startuml
+title Package Diagram – Portfolio Monitoring
+
+package "presentation" {
+  [Web Dashboard]
+  [API Gateway]
+}
+
+package "application" {
+  [Scheduler]
+  [Data Aggregator]
+  [Normalization Service]
+  [Analytics Service]
+  [Machine‑Learning Service]
+  [Reporting Service]
+  [Notification Service]
+}
+
+package "domain" {
+  [User]
+  [Portfolio]
+  [Account]
+  [Asset]
+  [Position]
+  [Transaction]
+  [PriceQuote]
+  [NewsItem]
+  [SentimentScore]
+  [RiskMetric]
+  [Report]
+  [Alert]
+  [UserSettings]
+}
+
+package "adapters" {
+  [PSD2 Connector]
+  [Crypto Connector]
+  [Market Data Connector]
+  [News Connector]
+}
+
+package "infrastructure" {
+  [Data Store]
+  [Secrets Vault]
+  [Event Bus]
+  [Report Storage]
+}
+
+package "machinelearning" {
+  [ML Pipeline]
+  [Model Registry]
+}
+
+[presentation] ..> [application]
+[application] ..> [domain]
+[application] ..> [adapters]
+[application] ..> [infrastructure]
+[application] ..> [machinelearning]
+[adapters] ..> [infrastructure]
+
+@enduml

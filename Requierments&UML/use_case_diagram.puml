@@ -1,0 +1,43 @@
+@startuml
+title Use‑Case Diagram – Portfolio Monitoring
+
+left to right direction
+
+actor "Investor*in" as User
+actor "Admin" as Admin
+actor "Scheduler" as Cron
+
+rectangle "Portfolio Monitoring System" {
+  usecase "Konto verbinden (PSD2)" as UC1
+  usecase "Krypto‑Wallet verbinden" as UC2
+  usecase "Daten synchronisieren" as UC3
+  usecase "Portfolio ansehen" as UC4
+  usecase "News & Sentiment einsehen" as UC5
+  usecase "Alerts konfigurieren" as UC6
+  usecase "Täglichen Bericht erhalten" as UC7
+  usecase "Rebalancing‑Vorschläge erhalten" as UC8
+  usecase "Einstellungen verwalten" as UC9
+  usecase "Re‑Authentifizierung auslösen" as UC10
+  usecase "Daten exportieren/löschen" as UC11
+}
+
+User --> UC1
+User --> UC2
+Cron --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+User --> UC11
+Admin --> UC6
+Admin --> UC9
+Admin --> UC11
+
+UC3 ..> UC4 : <<includes>>
+UC3 ..> UC5 : <<includes>>
+UC10 ..> UC1 : <<extends>>
+
+@enduml

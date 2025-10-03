@@ -1,0 +1,62 @@
+@startuml
+title Kommunikationsdiagramm – Tageslauf
+
+actor User
+participant "API Gateway" as API
+participant "Auth Service" as AUTH
+participant "Scheduler" as SCHED
+participant "Data Aggregator" as AGG
+participant "PSD2 Connector" as PSD2
+participant "Crypto Connector" as CRY
+participant "Normalization Service" as NORM
+database "DB" as DB
+participant "Analytics Service" as ANA
+participant "Market Data Connector" as MD
+participant "News Connector" as NEWS
+participant "Machine‑Learning Service" as ML
+participant "Reporting Service" as REP
+participant "Notification Service" as NOTI
+
+== Anfrage des Tagesberichts ==
+User -> API : requestDailyReport()
+API -> AUTH : authenticate()
+AUTH --> API : ok
+API -> SCHED : runDailyTasks()
+
+== Daten‑Ingestion ==
+SCHED -> AGG : syncData()
+AGG -> PSD2 : fetchAccounts()
+alt Token abgelaufen
+  PSD2 -> AGG : error(TokenExpired)
+  AGG -> NOTI : notifyTokenExpired()
+else Erfolgreich
+  PSD2 --> AGG : accounts & transactions
+  AGG -> CRY : fetchWallets()
+  CRY --> AGG : wallets & trades
+  AGG -> NORM : normalize()
+  NORM -> DB : upsertData()
+end
+
+== Analyse ==
+API -> ANA : computeMetrics()
+ANA -> DB : loadHoldings()
+ANA -> MD : getQuotes()
+MD --> ANA : quotes
+ANA -> NEWS : getNews()
+NEWS --> ANA : news & sentiment
+ANA -> ML : forecastAndRebalance()
+ML --> ANA : suggestions
+ANA -> DB : saveMetrics()
+
+== Berichts‑Erstellung ==
+API -> REP : generateReport()
+REP -> DB : loadMetrics()
+REP -> DB : loadNews()
+REP --> API : reportLink
+API -> User : sendReportLink()
+
+== Alerts ==
+ANA -> NOTI : sendAlerts()
+NOTI -> User : alerts
+
+@enduml

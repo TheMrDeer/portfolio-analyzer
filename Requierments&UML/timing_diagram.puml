@@ -1,0 +1,64 @@
+@startuml
+title Zeitverlaufsdiagramm – Scheduler‑Zyklus
+
+robust "Scheduler" as S
+concise "Data Aggregator" as A
+concise "Normalization Service" as N
+concise "Analytics Service" as AN
+concise "Machine‑Learning Service" as ML
+concise "Reporting Service" as R
+concise "Notification Service" as NOTI
+
+@0
+S is Idle
+A is Waiting
+N is Idle
+AN is Idle
+ML is Idle
+R is Idle
+NOTI is Idle
+
+@+1h
+S -> A : trigger sync
+A is Syncing
+
+@+5m
+A -> N : send raw data
+N is Processing
+
+@+2m
+N -> A : normalized
+A is Persisting
+@+1m
+A -> Done
+N -> Idle
+
+@+1m
+S -> AN : trigger analytics
+AN is Calculating
+
+@+2m
+AN -> ML : request forecasts
+ML is Inferring
+
+@+2m
+ML -> AN : forecasts
+ML -> Idle
+AN is Computing
+
+@+2m
+AN -> Done
+
+@+1m
+S -> R : trigger report
+R is Rendering
+
+@+2m
+R -> NOTI : dispatch alerts
+NOTI is Sending
+
+@+1m
+NOTI -> Done
+R -> Done
+
+@enduml
