@@ -1,0 +1,195 @@
+@startuml
+title Class Diagram – Portfolio Monitoring System
+
+' Use consistent styling
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+
+class User {
+  +userId: UUID
+  +email: String
+  +name: String
+}
+class Portfolio {
+  +portfolioId: UUID
+  +name: String
+  +baseCurrency: String
+  +createdAt: DateTime
+}
+class Account {
+  +accountId: UUID
+  +provider: String
+  +type: AccountType
+  +status: AccountStatus
+}
+class Institution {
+  +institutionId: UUID
+  +name: String
+  +kind: String
+  +country: String
+}
+class Asset {
+  +assetId: UUID
+  +symbol: String
+  +name: String
+  +assetType: AssetType
+  +isin: String
+}
+class Position {
+  +positionId: UUID
+  +quantity: Decimal
+  +avgCost: Money
+  +openDate: Date
+  +closeDate: Date
+  +status: PositionStatus
+}
+class Transaction {
+  +txId: UUID
+  +type: TxType
+  +timestamp: DateTime
+  +quantity: Decimal
+  +price: Money
+  +fees: Money
+  +currency: String
+}
+class PriceQuote {
+  +quoteId: UUID
+  +assetId: UUID
+  +timestamp: DateTime
+  +price: Money
+  +currency: String
+  +source: String
+}
+class NewsItem {
+  +newsId: UUID
+  +source: String
+  +url: URI
+  +publishedAt: DateTime
+  +title: String
+}
+class SentimentScore {
+  +newsId: UUID
+  +symbol: String
+  +score: Float
+  +method: String
+}
+class RiskMetric {
+  +metricId: UUID
+  +name: String
+  +window: String
+  +value: Float
+  +asOf: DateTime
+}
+class Report {
+  +reportId: UUID
+  +date: Date
+  +format: String
+  +location: URI
+}
+class Alert {
+  +alertId: UUID
+  +type: AlertType
+  +severity: AlertSeverity
+  +status: AlertStatus
+  +createdAt: DateTime
+  +resolvedAt: DateTime
+  +message: String
+}
+class UserSettings {
+  +settingsId: UUID
+  +reportTime: Time
+  +reportFormat: String
+  +riskThreshold: Float
+  +newsLanguages: Set<String>
+}
+class DataAggregator {
+  +aggregatorId: UUID
+  +lastSync: DateTime
+  +sync(): void
+}
+abstract class Connector {
+  +connectorId: UUID
+  +name: String
+  +status: String
+  +connect(): void
+  +disconnect(): void
+}
+class Psd2Connector {
+  +bankCode: String
+}
+class CryptoExchangeConnector {
+  +exchangeName: String
+}
+
+enum AccountType {
+  BankDepot
+  BrokerDepot
+  ExchangeWallet
+}
+enum AssetType {
+  Equity
+  ETF
+  Crypto
+  Bond
+  Cash
+  Commodity
+}
+enum PositionStatus {
+  Open
+  Partial
+  Closed
+}
+enum TxType {
+  Buy
+  Sell
+  Deposit
+  Withdraw
+  Fee
+  Swap
+}
+enum AlertSeverity {
+  Info
+  Warning
+  Critical
+}
+enum AlertType {
+  Anomaly
+  NewsRisk
+  Drift
+  Performance
+}
+enum AlertStatus {
+  Open
+  Acknowledged
+  Resolved
+}
+enum AccountStatus {
+  Pending
+  Active
+  TokenExpired
+  Suspended
+  Revoked
+}
+
+' Relationships
+User "1" o-- "1..*" Portfolio
+Portfolio "1" o-- "1..*" Account
+Account "1" --> "1" Institution
+Account "1" o-- "0..*" Position
+Position "1" --> "1" Asset
+Account "1" o-- "0..*" Transaction
+Asset "1" --> "0..*" PriceQuote
+Portfolio "1" --> "0..*" RiskMetric
+Portfolio "1" --> "0..*" Report
+Report "1" --> "0..*" Alert
+NewsItem "1" --> "0..1" SentimentScore
+User "1" --> "1" UserSettings
+UserSettings "1" --> "0..*" Alert
+Portfolio "1" --> "0..1" UserSettings
+DataAggregator --> Connector
+Connector <|-- Psd2Connector
+Connector <|-- CryptoExchangeConnector
+Psd2Connector --> Account
+CryptoExchangeConnector --> Account
+
+@enduml

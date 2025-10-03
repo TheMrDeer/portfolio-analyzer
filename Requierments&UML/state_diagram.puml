@@ -1,0 +1,18 @@
+@startuml
+title Zustandsdiagramm – Konto
+
+stateDiagram-v2
+  [*] --> Unlinked
+  Unlinked --> Linking : Start linking
+  Linking --> Active : Consent granted / Tokens stored
+  Linking --> LinkingFailed : Error during linking
+  LinkingFailed --> Unlinked : Retry
+  Active --> TokenExpired : Token expiry or SCA timeout
+  TokenExpired --> Active : Re‑authenticate
+  Active --> Suspended : System error or consent revoked
+  Suspended --> Active : Restore / Reconsent
+  Active --> Revoked : User revokes permanently
+  Revoked --> Unlinked : Reconnect
+  Active --> [*]
+
+@enduml

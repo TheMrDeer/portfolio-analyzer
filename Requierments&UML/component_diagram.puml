@@ -1,0 +1,69 @@
+@startuml
+title Component Diagram – Portfolio Monitoring
+
+node "User Interface" {
+  component "Web Dashboard" as UI
+}
+
+node "Application Layer" {
+  component "API Gateway" as API
+  component "Auth Service" as AUTH
+  component "Scheduler" as SCHED
+  component "Data Aggregator" as AGG
+  component "Normalization Service" as NORM
+  component "Analytics Service" as ANA
+  component "Machine‑Learning Service" as ML
+  component "Reporting Service" as REP
+  component "Notification Service" as NOTI
+}
+
+node "Adapters" {
+  component "PSD2 Connector" as C_PSD2
+  component "Crypto Connector" as C_CRYPTO
+  component "Market Data Connector" as C_MKT
+  component "News Connector" as C_NEWS
+}
+
+node "Infrastructure" {
+  database "Data Store (PostgreSQL / TimescaleDB)" as DB
+  component "Secrets Vault" as VAULT
+  component "Event Bus" as BUS
+  component "Object Storage (Reports)" as FS
+}
+
+node "External Systems" {
+  component "Bank APIs (PSD2/XS2A)" as BANK
+  component "Crypto Exchange API (Bitpanda)" as EXCH
+  component "Market Data APIs (AlphaVantage, Finnhub, etc.)" as MKT
+  component "News APIs (Marketaux, NewsAPI)" as NEWS
+}
+
+UI --> API : REST
+API --> AUTH : AuthN / AuthZ
+SCHED --> AGG : scheduleSync()
+AGG --> C_PSD2 : fetchAccounts()
+AGG --> C_CRYPTO : fetchWallets()
+C_PSD2 --> BANK : call()
+C_CRYPTO --> EXCH : call()
+AGG --> NORM : normalize()
+NORM --> DB : store()
+ANA --> DB : read/write metrics
+ANA --> C_MKT : getQuotes()
+C_MKT --> MKT : call()
+ANA --> C_NEWS : getNews()
+C_NEWS --> NEWS : call()
+ANA --> ML : train/infer()
+ML --> DB : access historical data
+REP --> DB : read data
+REP --> FS : write reports
+NOTI --> BUS : publish()
+
+VAULT .. AGG : secrets
+VAULT .. C_PSD2 : secrets
+VAULT .. C_CRYPTO : secrets
+VAULT .. C_MKT : secrets
+VAULT .. C_NEWS : secrets
+
+BUS ..> UI : notifications (push/email)
+
+@enduml

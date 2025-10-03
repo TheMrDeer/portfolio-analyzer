@@ -1,0 +1,103 @@
+@startuml
+title Object Diagram – Beispielportfolio
+
+object u1 as "User: Ben" {
+  userId = "u-001"
+  email = "investor@example.com"
+  name = "Ben"
+}
+
+object p1 as "Portfolio: Gesamtportfolio" {
+  portfolioId = "p-001"
+  name = "Gesamtportfolio"
+  baseCurrency = "EUR"
+  createdAt = "2023-01-01"
+}
+
+object acc1 as "Account: ErsteDepot" {
+  accountId = "acc-bank"
+  provider = "Erste Bank & Sparkasse"
+  type = BankDepot
+  status = Active
+}
+
+object acc2 as "Account: flatex" {
+  accountId = "acc-flatex"
+  provider = "flatex"
+  type = BrokerDepot
+  status = Active
+}
+
+object acc3 as "Account: Bitpanda" {
+  accountId = "acc-bpd"
+  provider = "Bitpanda"
+  type = ExchangeWallet
+  status = Active
+}
+
+object inst1 as "Institution: Erste Bank" {
+  institutionId = "inst-bank"
+  name = "Erste Bank & Sparkasse"
+  kind = "Bank"
+  country = "AT"
+}
+
+object inst2 as "Institution: flatex" {
+  institutionId = "inst-flatex"
+  name = "flatex"
+  kind = "Broker"
+  country = "DE"
+}
+
+object inst3 as "Institution: Bitpanda" {
+  institutionId = "inst-bitpanda"
+  name = "Bitpanda"
+  kind = "Exchange"
+  country = "AT"
+}
+
+object asset1 as "Asset: VWCE" {
+  assetId = "asset-VWCE"
+  symbol = "VWCE"
+  name = "Vanguard FTSE All-World"
+  assetType = ETF
+  isin = "IE00BK5BQT80"
+}
+
+object asset2 as "Asset: BTC" {
+  assetId = "asset-BTC"
+  symbol = "BTC"
+  name = "Bitcoin"
+  assetType = Crypto
+  isin = ""
+}
+
+object pos1 as "Position: VWCE" {
+  positionId = "pos1"
+  quantity = 120
+  avgCost = 96.40 EUR
+  openDate = "2022-07-01"
+  status = Open
+}
+
+object pos2 as "Position: BTC" {
+  positionId = "pos2"
+  quantity = 0.85
+  avgCost = 28000 EUR
+  openDate = "2021-04-15"
+  status = Open
+}
+
+u1 -- p1
+p1 -- acc1
+p1 -- acc2
+p1 -- acc3
+acc1 -- inst1
+acc2 -- inst2
+acc3 -- inst3
+acc2 -- pos1
+acc3 -- pos2
+pos1 -- asset1
+pos2 -- asset2
+
+@enduml
